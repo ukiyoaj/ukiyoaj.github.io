@@ -170,6 +170,8 @@ footer a:hover { color: var(--texte); }
   .projet.vedette h3 { font-size: 1.55rem; }
   .moi { grid-template-columns: 1fr; }
   .barre nav > a { display: none; }
+  .accueil { align-items: flex-start; }
+  .accueil .large { padding-top: 6.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

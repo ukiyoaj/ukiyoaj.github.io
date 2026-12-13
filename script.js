@@ -42,7 +42,7 @@
 
   const COULEURS = ['#ff8fb8', '#ffcf6b', '#c49bff', '#fff0f5'];
   const POIDS = [0.4, 0.28, 0.2, 0.12];
-  const N = tactile || innerWidth < 700 ? 1400 : 3200;
+  const N = innerWidth > 900 && !tactile ? 3200 : 1000;
 
   const shader = (type, src) => {
     const s = gl.createShader(type);
@@ -77,7 +77,18 @@
   const verts = new Float32Array(N * 36);
   let W = 0, H = 0;
 
-  const maison = () => (W > 900 ? { x: W * 0.72, y: H * 0.46 } : { x: W * 0.5, y: H * 0.84 });
+  const boutons = zone.querySelector('.boutons');
+  const large = () => W > 900;
+  // Sur grand écran l'essaim se pose à droite du texte, sinon dans l'espace libre sous les boutons
+  const libre = () => {
+    const haut = boutons.getBoundingClientRect().bottom - zone.getBoundingClientRect().top;
+    return { haut, place: Math.max(120, H - haut - 40) };
+  };
+  const maison = () => {
+    if (large()) return { x: W * 0.72, y: H * 0.46 };
+    const l = libre();
+    return { x: W * 0.5, y: l.haut + l.place / 2 };
+  };
   const souris = { x: 0, y: 0, lx: 0, ly: 0, sx: 0, sy: 0, derniere: -1e9, vitesse: 0 };
 
   function redimensionner() {
@@ -86,7 +97,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, W, H);
-    const base = Math.min(W, H) * (W > 900 ? 0.95 : 0.55);
+    const base = large() ? Math.min(W, H) * 0.95 : Math.min(W * 0.8, libre().place * 1.15);
     for (let i = 0; i < N; i++) R[i] = base * (0.09 + 0.26 * Math.sqrt((i * 0.618) % 1));
   }
 
@@ -123,7 +134,7 @@
       vx[i] += ex / d * f; vy[i] += ey / d * f;
     }
   });
-  addEventListener('resize', redimensionner);
+  addEventListener('resize', () => { redimensionner(); const p = maison(); souris.x = p.x; souris.y = p.y; });
 
   let anneau = 1, rot = 0, temps = 0;
   function simuler(dt) {
